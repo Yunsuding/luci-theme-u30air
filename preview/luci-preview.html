@@ -1,0 +1,468 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-darkmode="true">
+<head>
+	<meta charset="utf-8">
+	<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+	<meta name="theme-color" content="#0e1424">
+	<title>OpenWrt · U30Air LuCI 主题本地预览</title>
+	<link rel="icon" type="image/svg+xml" href="./favicon.svg">
+	<link rel="stylesheet" href="./luci-cascade.css">
+</head>
+<body class="lang_zh-cn logged-in">
+	<!-- Authenticated LuCI Preview Shell -->
+	<div id="preview-shell" style="display:flex;flex-direction:column;min-height:100vh;">
+		<header class="u30-header">
+			<div class="u30-topbar">
+				<a class="u30-brand" href="#overview">
+					<span class="u30-logo"><img src="./logo.svg" alt="U30Air"></span>
+					<span class="u30-brand-text">
+						<span class="u30-brand-row">
+							<span class="u30-hostname">OpenWrt-Demo</span>
+							<span class="u30-ver-pill">24.10.0</span>
+							<span class="u30-pulse-dot" aria-hidden="true"></span>
+						</span>
+						<span class="u30-model">U30Air LuCI Theme Preview</span>
+					</span>
+				</a>
+
+				<div class="u30-top-actions">
+					<div id="indicators" class="u30-indicators">
+						<span data-indicator="poll-status" data-style="active">自动刷新</span>
+						<span id="btn-show-uci" data-indicator="uci-changes">未保存的配置: 3</span>
+					</div>
+					<a class="u30-action-btn" href="./index.html" title="切换到 11 页完整面板演示">
+						<span class="u30-btn-label">11 页完整演示</span>
+						<span>↗</span>
+					</a>
+					<button type="button" id="btn-toggle-login" class="u30-action-btn u30-logout-btn" title="预览登录页面">
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+						<span class="u30-btn-label">登录页预览</span>
+					</button>
+					<button type="button" id="u30-menu-toggle" class="u30-action-btn u30-menu-toggle" aria-expanded="false" aria-controls="u30-nav-wrap" aria-label="Menu">
+						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+					</button>
+				</div>
+			</div>
+
+			<div id="u30-nav-wrap" class="u30-nav-wrap">
+				<nav class="u30-nav-bar" aria-label="Main navigation">
+					<ul class="nav" id="topmenu">
+						<li class="dropdown active">
+							<a href="#" class="menu" aria-haspopup="true" aria-expanded="false">状态</a>
+							<ul class="dropdown-menu">
+								<li class="active"><a href="#overview" data-section="overview">概览</a></li>
+								<li><a href="#forms" data-section="forms">防火墙</a></li>
+								<li><a href="#tables" data-section="tables">实时流量 / 终端</a></li>
+							</ul>
+						</li>
+						<li class="dropdown">
+							<a href="#" class="menu" aria-haspopup="true" aria-expanded="false">系统</a>
+							<ul class="dropdown-menu">
+								<li><a href="#forms" data-section="forms">语言和界面</a></li>
+								<li><a href="#alerts" data-section="alerts">系统日志与告警</a></li>
+							</ul>
+						</li>
+						<li class="dropdown">
+							<a href="#" class="menu" aria-haspopup="true" aria-expanded="false">网络</a>
+							<ul class="dropdown-menu">
+								<li><a href="#overview" data-section="overview">接口</a></li>
+								<li><a href="#tables" data-section="tables">DHCP / DNS</a></li>
+							</ul>
+						</li>
+						<li><a href="#alerts" data-section="alerts">服务与提示</a></li>
+					</ul>
+				</nav>
+			</div>
+		</header>
+		<div id="u30-nav-backdrop" class="u30-nav-backdrop" aria-hidden="true"></div>
+
+		<main id="maincontent" class="container u30-main">
+			<div class="alert-message info" style="display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;">
+				<div>
+					<strong>OpenWrt 23.05 / 24.10+ LuCI 主题实渲染预览</strong> — 当前页面直接加载了安装包内的 <code>cascade.css</code>。所有表单、下拉框、表格、弹窗与移动端卡片均与实机一致。
+				</div>
+				<a class="btn cbi-button-save" href="./index.html">查看 11 页完整交互演示</a>
+			</div>
+
+			<div id="tabmenu">
+				<ul class="tabs">
+					<li class="active"><a href="#overview" data-tab="overview">状态概览</a></li>
+					<li><a href="#forms" data-tab="forms">UCI 表单与下拉</a></li>
+					<li><a href="#tables" data-tab="tables">表格与移动端卡片</a></li>
+					<li><a href="#alerts" data-tab="alerts">告警与日志</a></li>
+				</ul>
+			</div>
+
+			<!-- Tab 1: Overview -->
+			<div class="cbi-map u30-tab-pane" data-pane="overview">
+				<div class="cbi-section">
+					<h3>系统信息</h3>
+					<div class="table">
+						<div class="tr">
+							<div class="td left" style="width:30%;color:#94a3b8;">主机名</div>
+							<div class="td left">OpenWrt-Demo</div>
+						</div>
+						<div class="tr">
+							<div class="td left" style="color:#94a3b8;">型号</div>
+							<div class="td left">Generic ARM64 / x86_64 Router</div>
+						</div>
+						<div class="tr">
+							<div class="td left" style="color:#94a3b8;">固件版本</div>
+							<div class="td left">OpenWrt 24.10.0 r28427-6df0e3d02a / LuCI openwrt-24.10 branch</div>
+						</div>
+						<div class="tr">
+							<div class="td left" style="color:#94a3b8;">内核版本</div>
+							<div class="td left"><code>6.6.73</code></div>
+						</div>
+						<div class="tr">
+							<div class="td left" style="color:#94a3b8;">运行时间</div>
+							<div class="td left">12 天 07 小时 42 分</div>
+						</div>
+						<div class="tr">
+							<div class="td left" style="color:#94a3b8;">平均负载</div>
+							<div class="td left"><code>0.18, 0.24, 0.19</code></div>
+						</div>
+					</div>
+				</div>
+
+				<div class="cbi-section">
+					<h3>资源占用</h3>
+					<div class="cbi-value">
+						<div class="cbi-value-title">内存已用</div>
+						<div class="cbi-value-field">
+							<div class="cbi-progressbar" title="382.40 MiB / 1.00 GiB (37%)">
+								<div style="width:37%;"></div>
+							</div>
+						</div>
+					</div>
+					<div class="cbi-value">
+						<div class="cbi-value-title">存储空间</div>
+						<div class="cbi-value-field">
+							<div class="cbi-progressbar" title="1.24 GiB / 3.80 GiB (32%)">
+								<div style="width:32%;"></div>
+							</div>
+						</div>
+					</div>
+					<div class="cbi-value">
+						<div class="cbi-value-title">临时内存盘 (/tmp)</div>
+						<div class="cbi-value-field">
+							<div class="cbi-progressbar" title="18.60 MiB / 512.00 MiB (4%)">
+								<div style="width:4%;"></div>
+							</div>
+						</div>
+					</div>
+				</div>
+
+				<div class="cbi-section">
+					<h3>网络接口</h3>
+					<div class="network-status-table">
+						<div class="ifacebox">
+							<div class="ifacebox-head active">
+								<span>WAN (5G / PPPoE)</span>
+								<span class="zonebadge wan">wan</span>
+							</div>
+							<div class="ifacebox-body">
+								<div><strong>设备：</strong><span class="ifacebadge">eth1</span></div>
+								<div><strong>IPv4：</strong><code>100.64.28.14/24</code></div>
+								<div><strong>IPv6：</strong><code>2409:8a00::1a2b/64</code></div>
+								<div><strong>已连接：</strong>18h 26m 10s</div>
+							</div>
+						</div>
+						<div class="ifacebox">
+							<div class="ifacebox-head active">
+								<span>LAN (桥接)</span>
+								<span class="zonebadge">lan</span>
+							</div>
+							<div class="ifacebox-body">
+								<div><strong>设备：</strong><span class="ifacebadge">br-lan</span></div>
+								<div><strong>IPv4：</strong><code>192.168.1.1/24</code></div>
+								<div><strong>在线客户端：</strong>5 台</div>
+								<div><strong>DHCP：</strong>已启用</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- Tab 2: Forms -->
+			<div class="cbi-map u30-tab-pane hidden" data-pane="forms">
+				<div class="cbi-section">
+					<h3>语言与主题设置（UCI 表单示例）</h3>
+					<p class="cbi-section-descr">覆盖原生输入、复选框以及 LuCI 23.05/24.10 常用的自定义 <code>.cbi-dropdown</code> 下拉菜单。</p>
+					<div class="cbi-value">
+						<label class="cbi-value-title" for="demo-host">主机名</label>
+						<div class="cbi-value-field">
+							<input id="demo-host" type="text" class="cbi-input-text" value="OpenWrt-Demo">
+							<div class="cbi-value-description">设备在局域网与顶栏中显示的名称。</div>
+						</div>
+					</div>
+					<div class="cbi-value">
+						<label class="cbi-value-title">主题 (Design)</label>
+						<div class="cbi-value-field">
+							<div class="cbi-dropdown" id="demo-dropdown" tabindex="0">
+								<ul class="dropdown">
+									<li data-value="bootstrap">Bootstrap</li>
+									<li data-value="u30air" selected>U30Air（当前预览）</li>
+									<li data-value="material">Material</li>
+								</ul>
+								<span class="open">▾</span>
+							</div>
+							<div class="cbi-value-description">点击展开测试深色毛玻璃下拉菜单样式。</div>
+						</div>
+					</div>
+					<div class="cbi-value">
+						<label class="cbi-value-title" for="demo-select">时区</label>
+						<div class="cbi-value-field">
+							<select id="demo-select" class="cbi-input-select">
+								<option>Asia/Shanghai</option>
+								<option>UTC</option>
+								<option>Europe/London</option>
+								<option>America/Los_Angeles</option>
+							</select>
+						</div>
+					</div>
+					<div class="cbi-value">
+						<label class="cbi-value-title" for="demo-check">启用硬件流量卸载</label>
+						<div class="cbi-value-field">
+							<label class="cbi-checkbox">
+								<input id="demo-check" type="checkbox" checked>
+								<span>启用 Flow Offloading 加速转发</span>
+							</label>
+						</div>
+					</div>
+					<div class="cbi-value">
+						<label class="cbi-value-title">DNS 转发器</label>
+						<div class="cbi-value-field">
+							<div class="cbi-dynlist">
+								<div class="item">223.5.5.5</div>
+								<div class="item">1.1.1.1</div>
+							</div>
+						</div>
+					</div>
+				</div>
+				<div class="cbi-page-actions">
+					<button type="button" class="btn cbi-button-reset">复位</button>
+					<button type="button" class="btn cbi-button-save">保存</button>
+					<button type="button" class="btn cbi-button-apply important">保存并应用</button>
+				</div>
+			</div>
+
+			<!-- Tab 3: Tables -->
+			<div class="cbi-map u30-tab-pane hidden" data-pane="tables">
+				<div class="cbi-section">
+					<h3>已分配的 DHCP 租约（缩小屏幕自动转为卡片布局）</h3>
+					<div class="table cbi-section-table">
+						<div class="tr table-titles">
+							<div class="th">主机名</div>
+							<div class="th">IPv4 地址</div>
+							<div class="th">MAC 地址</div>
+							<div class="th">剩余租期</div>
+							<div class="th right">操作</div>
+						</div>
+						<div class="tr">
+							<div class="td" data-title="主机名">Studio-MacBook</div>
+							<div class="td" data-title="IPv4 地址"><code>192.168.1.102</code></div>
+							<div class="td" data-title="MAC 地址"><code>A4:83:E7:11:22:33</code></div>
+							<div class="td" data-title="剩余租期">11h 42m 18s</div>
+							<div class="td cbi-section-actions" data-title="操作">
+								<div>
+									<button type="button" class="btn cbi-button-edit">设为静态</button>
+									<button type="button" class="btn cbi-button-remove">踢下线</button>
+								</div>
+							</div>
+						</div>
+						<div class="tr">
+							<div class="td" data-title="主机名">LivingRoom-TV</div>
+							<div class="td" data-title="IPv4 地址"><code>192.168.1.128</code></div>
+							<div class="td" data-title="MAC 地址"><code>C0:EE:FB:44:55:66</code></div>
+							<div class="td" data-title="剩余租期">09h 15m 02s</div>
+							<div class="td cbi-section-actions" data-title="操作">
+								<div>
+									<button type="button" class="btn cbi-button-edit">设为静态</button>
+									<button type="button" class="btn cbi-button-remove">踢下线</button>
+								</div>
+							</div>
+						</div>
+						<div class="tr">
+							<div class="td" data-title="主机名">Home-NAS</div>
+							<div class="td" data-title="IPv4 地址"><code>192.168.1.50</code></div>
+							<div class="td" data-title="MAC 地址"><code>90:09:D0:77:88:99</code></div>
+							<div class="td" data-title="剩余租期">永久静态</div>
+							<div class="td cbi-section-actions" data-title="操作">
+								<div>
+									<button type="button" class="btn cbi-button-edit">编辑</button>
+									<button type="button" class="btn cbi-button-remove">删除</button>
+								</div>
+							</div>
+						</div>
+					</div>
+				</div>
+			</div>
+
+			<!-- Tab 4: Alerts & Logs -->
+			<div class="cbi-map u30-tab-pane hidden" data-pane="alerts">
+				<div class="cbi-section">
+					<h3>通知条与状态反馈</h3>
+					<div class="alert-message info"><h4>提示信息</h4>当前系统运行正常，无待处理异常。</div>
+					<div class="alert-message success"><h4>操作成功</h4>配置已写入并重新加载相关服务。</div>
+					<div class="alert-message warning"><h4>注意</h4>检测到未设置的管理员密码或测试模式运行中。</div>
+					<div class="alert-message error"><h4>错误</h4>无法连接到上游节点，请检查网关或防火墙策略。</div>
+					<div style="margin-top:0.5rem;">
+						<span class="spinning">正在收集实时状态数据…</span>
+					</div>
+				</div>
+				<div class="cbi-section">
+					<h3>系统日志示例</h3>
+<pre id="syslog">Thu Dec 26 00:01:02 2026 daemon.info dnsmasq[1422]: started, version 2.90 cachesize 1000
+Thu Dec 26 00:01:05 2026 daemon.notice netifd: Interface 'wan' is now up
+Thu Dec 26 00:01:08 2026 user.notice firewall: Reloading firewall due to ifup of wan
+Thu Dec 26 00:02:14 2026 daemon.info uhttpd[1180]: U30Air LuCI theme loaded cleanly</pre>
+				</div>
+			</div>
+		</main>
+
+		<footer class="u30-footer">
+			<div class="u30-footer-inner">
+				<span>Powered by LuCI openwrt-24.10 / OpenWrt 24.10.0 / Theme: U30Air</span>
+				<ul class="breadcrumb pull-right" id="modemenu">
+					<li class="active"><a href="#overview">管理</a></li>
+				</ul>
+			</div>
+		</footer>
+	</div>
+
+	<!-- Login Template (sysauth.ut) Preview -->
+	<div id="login-preview" class="u30-login-backdrop hidden">
+		<div class="glass-card u30-login-card">
+			<div class="u30-login-head">
+				<div class="u30-login-logo">
+					<img src="./logo.svg" alt="U30Air">
+				</div>
+				<h2 class="u30-login-title">OpenWrt-Demo</h2>
+				<p class="u30-login-subtitle">需要身份验证（sysauth.ut 登录页预览）</p>
+			</div>
+			<form class="u30-login-form" id="preview-login-form">
+				<div class="u30-field">
+					<label for="luci_username">用户名</label>
+					<input name="luci_username" id="luci_username" type="text" value="root" autocomplete="username">
+				</div>
+				<div class="u30-field">
+					<label for="luci_password">密码</label>
+					<input name="luci_password" id="luci_password" type="password" placeholder="任意输入即可返回控制台" autocomplete="current-password">
+				</div>
+				<button type="submit" class="u30-login-btn">登录</button>
+			</form>
+			<div class="u30-login-foot">
+				<span>OpenWrt 24.10.0</span>
+				<span>·</span>
+				<span>U30Air Theme</span>
+			</div>
+		</div>
+	</div>
+
+	<!-- UCI Changes Modal Preview -->
+	<div id="modal_overlay" aria-hidden="true">
+		<div class="modal" role="dialog" aria-modal="true" aria-labelledby="uci-modal-title">
+			<h4 id="uci-modal-title">未保存的配置变更</h4>
+			<div class="uci-change-list">
+				<del>luci.main.mediaurlbase='/luci-static/bootstrap'</del>
+				<ins>luci.main.mediaurlbase='/luci-static/u30air'</ins>
+				<ins>luci.themes.U30Air='/luci-static/u30air'</ins>
+				<ins>system.@system[0].hostname='OpenWrt-Demo'</ins>
+			</div>
+			<div class="right" style="margin-top:1rem;display:flex;justify-content:flex-end;gap:0.5rem;">
+				<button type="button" class="btn cbi-button-reset" id="btn-close-modal">关闭</button>
+				<button type="button" class="btn cbi-button-apply important" id="btn-apply-modal">保存并应用</button>
+			</div>
+		</div>
+	</div>
+
+	<script>
+	(() => {
+		const tabs = document.querySelectorAll('#tabmenu .tabs > li > a');
+		const panes = document.querySelectorAll('.u30-tab-pane');
+		function activate(name) {
+			tabs.forEach((a) => a.parentElement.classList.toggle('active', a.dataset.tab === name));
+			panes.forEach((p) => p.classList.toggle('hidden', p.dataset.pane !== name));
+			document.body.classList.remove('u30-nav-open');
+			const toggle = document.getElementById('u30-menu-toggle');
+			if (toggle) toggle.setAttribute('aria-expanded', 'false');
+		}
+		tabs.forEach((a) => a.addEventListener('click', (e) => { e.preventDefault(); activate(a.dataset.tab); }));
+		document.querySelectorAll('#topmenu a[data-section]').forEach((a) => {
+			a.addEventListener('click', (e) => { e.preventDefault(); activate(a.dataset.section); });
+		});
+
+		// Dropdown menus
+		document.querySelectorAll('#topmenu > li.dropdown > a.menu').forEach((a) => {
+			a.addEventListener('click', (e) => {
+				e.preventDefault();
+				e.stopPropagation();
+				const li = a.parentElement;
+				const open = !li.classList.contains('open');
+				document.querySelectorAll('#topmenu > li.dropdown.open').forEach((el) => el.classList.remove('open'));
+				li.classList.toggle('open', open);
+				a.setAttribute('aria-expanded', open ? 'true' : 'false');
+			});
+		});
+
+		// Custom .cbi-dropdown demo
+		const dd = document.getElementById('demo-dropdown');
+		if (dd) {
+			dd.addEventListener('click', (e) => {
+				const li = e.target.closest('li[data-value]');
+				if (li && dd.hasAttribute('open')) {
+					dd.querySelectorAll('li').forEach((el) => el.removeAttribute('selected'));
+					li.setAttribute('selected', '');
+					dd.removeAttribute('open');
+					return;
+				}
+				if (dd.hasAttribute('open')) dd.removeAttribute('open');
+				else dd.setAttribute('open', '');
+			});
+		}
+
+		// Mobile drawer
+		const toggle = document.getElementById('u30-menu-toggle');
+		const backdrop = document.getElementById('u30-nav-backdrop');
+		if (toggle) toggle.addEventListener('click', () => {
+			const open = document.body.classList.toggle('u30-nav-open');
+			toggle.setAttribute('aria-expanded', open ? 'true' : 'false');
+		});
+		if (backdrop) backdrop.addEventListener('click', () => {
+			document.body.classList.remove('u30-nav-open');
+			if (toggle) toggle.setAttribute('aria-expanded', 'false');
+		});
+
+		// Modal
+		const openModal = () => { document.body.classList.add('modal-overlay-active'); document.getElementById('modal_overlay').setAttribute('aria-hidden', 'false'); };
+		const closeModal = () => { document.body.classList.remove('modal-overlay-active'); document.getElementById('modal_overlay').setAttribute('aria-hidden', 'true'); };
+		document.getElementById('btn-show-uci').addEventListener('click', openModal);
+		document.getElementById('btn-close-modal').addEventListener('click', closeModal);
+		document.getElementById('btn-apply-modal').addEventListener('click', closeModal);
+		document.getElementById('modal_overlay').addEventListener('click', (e) => { if (e.target.id === 'modal_overlay') closeModal(); });
+
+		// Login view switch
+		const shell = document.getElementById('preview-shell');
+		const loginView = document.getElementById('login-preview');
+		document.getElementById('btn-toggle-login').addEventListener('click', () => {
+			shell.classList.add('hidden');
+			loginView.classList.remove('hidden');
+		});
+		document.getElementById('preview-login-form').addEventListener('submit', (e) => {
+			e.preventDefault();
+			loginView.classList.add('hidden');
+			shell.classList.remove('hidden');
+		});
+
+		document.addEventListener('click', (e) => {
+			if (!e.target.closest('#topmenu')) document.querySelectorAll('#topmenu > li.dropdown.open').forEach((el) => el.classList.remove('open'));
+			if (dd && !e.target.closest('#demo-dropdown')) dd.removeAttribute('open');
+		});
+		document.addEventListener('keydown', (e) => {
+			if (e.key === 'Escape') { closeModal(); if (dd) dd.removeAttribute('open'); document.body.classList.remove('u30-nav-open'); }
+		});
+	})();
+	</script>
+</body>
+</html>

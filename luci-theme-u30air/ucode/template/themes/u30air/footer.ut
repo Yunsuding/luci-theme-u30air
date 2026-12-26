@@ -1,0 +1,27 @@
+{#
+ U30Air Theme for OpenWrt LuCI (23.05 / 24.10+ ucode)
+ Licensed to the public under the Apache License 2.0.
+-#}
+		{% if (!blank_page): %}
+		</main>
+		<footer class="u30-footer">
+			<div class="u30-footer-inner">
+				<span class="u30-footer-credit">
+					Powered by
+					<a href="https://github.com/openwrt/luci" target="_blank" rel="noreferrer">
+						{{ version?.luciname ?? 'LuCI' }} ({{ version?.luciversion ?? '' }})</a>
+					/
+					<a href="{{ entityencode(version?.disturl ?? '#', true) }}" target="_blank" rel="noreferrer">
+						{{ version?.distname ?? 'OpenWrt' }} {{ version?.distversion ?? '' }} ({{ version?.distrevision ?? '' }})</a>
+					{% if (lua_active): %}
+						/ {{ _('Lua compatibility mode active') }}
+					{% endif %}
+					/ Theme: U30Air
+				</span>
+				<ul class="breadcrumb pull-right" id="modemenu" style="display:none"></ul>
+			</div>
+		</footer>
+		<script>L.require('menu-u30air')</script>
+		{% endif %}
+	</body>
+</html>

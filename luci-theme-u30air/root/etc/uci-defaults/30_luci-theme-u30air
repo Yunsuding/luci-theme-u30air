@@ -1,0 +1,8 @@
+#!/bin/sh
+
+if [ "$(uci -q get luci.themes.U30Air)" != "/luci-static/u30air" ]; then
+	uci set luci.themes.U30Air='/luci-static/u30air'
+	uci commit luci
+fi
+
+exit 0

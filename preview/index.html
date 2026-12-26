@@ -1,0 +1,768 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+  <meta name="theme-color" content="#0e1424">
+  <title>U30Air · 主题演示</title>
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='1' x2='1' y2='0'%3E%3Cstop offset='0' stop-color='%2306b6d4'/%3E%3Cstop offset='1' stop-color='%234f46e5'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='64' height='64' rx='16' fill='url(%23g)'/%3E%3Ctext x='32' y='41' text-anchor='middle' fill='%23fff' font-family='system-ui,sans-serif' font-weight='900' font-size='26'%3E5G%3C/text%3E%3C/svg%3E">
+  <link rel="stylesheet" href="./app.css">
+</head>
+<body class="bg-[#0b0f19] text-slate-200 font-sans antialiased min-h-screen flex flex-col scrollbar-thin selection:bg-cyan-500 selection:text-white relative">
+
+  <!-- ========================================================================= -->
+  <!-- 登录认证遮罩层 (Login Overlay) -->
+  <!-- ========================================================================= -->
+  <div id="login-modal" role="dialog" aria-modal="true" aria-labelledby="login-modal-title" class="fixed inset-0 z-[60] mobile-modal-scroll flex items-center justify-center p-4 bg-[#060913]/95 transition-opacity duration-200">
+    <div class="glass-card max-w-sm w-full rounded-3xl p-6 sm:p-8 space-y-5 border border-slate-700/80 shadow-2xl relative">
+      <div class="text-center space-y-2">
+        <div class="w-12 h-12 rounded-2xl bg-gradient-to-tr from-cyan-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/30 text-white font-black text-xl mx-auto">
+          5G
+        </div>
+        <h2 id="login-modal-title" class="text-lg font-bold text-white tracking-wide">U30Air 控制台主题</h2>
+        <p class="text-xs text-slate-400">请输入系统管理凭据以访问控制台</p>
+      </div>
+
+      <form id="login-form" method="post" action="/api/login" data-submit-action="doLogin" novalidate class="space-y-3.5 text-sm sm:text-xs">
+        <div>
+          <label for="login-user" class="text-slate-300 font-medium">系统账号</label>
+          <input type="text" id="login-user" name="username" value="admin" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" aria-describedby="login-error-msg" class="w-full mt-1 bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-cyan-400 transition" placeholder="系统用户名 (默认 admin)">
+        </div>
+        <div>
+          <label for="login-pass" class="text-slate-300 font-medium">登录密码</label>
+          <input type="password" id="login-pass" name="password" autocomplete="current-password" enterkeyhint="go" aria-describedby="login-error-msg" class="w-full mt-1 bg-slate-900/90 border border-slate-700 rounded-xl px-3.5 py-2.5 text-white focus:outline-none focus:border-cyan-400 transition" placeholder="系统登录密码">
+        </div>
+        <div class="flex items-center justify-between text-slate-400 text-xs">
+          <label class="flex items-center gap-2 cursor-pointer">
+            <input type="checkbox" id="login-remember" checked class="rounded border-slate-700 text-cyan-500 focus:ring-0">
+            <span>30 天记住免登</span>
+          </label>
+        </div>
+
+        <div id="login-error-msg" role="alert" aria-live="assertive" class="text-rose-400 text-xs text-center min-h-[1rem] leading-4"></div>
+
+        <button type="submit" id="btn-login" disabled class="w-full min-h-[44px] sm:min-h-0 py-2.5 bg-gradient-to-r from-cyan-500 to-indigo-600 hover:from-cyan-400 hover:to-indigo-500 text-white font-bold rounded-xl shadow-lg shadow-cyan-500/25 transition">
+          立即登录
+        </button>
+      </form>
+      <div class="text-[11px] text-slate-500 text-center">
+        使用系统账号登录
+      </div>
+    </div>
+  </div>
+
+  <!-- ========================================================================= -->
+  <!-- 顶部主导航栏 -->
+  <!-- ========================================================================= -->
+  <header class="border-b border-slate-800/80 bg-[#0e1424]/90 backdrop-blur-md sticky top-0 z-40">
+    <div class="max-w-7xl mx-auto px-2.5 sm:px-6 py-1.5 sm:py-3 flex items-center justify-between gap-1.5 sm:gap-2">
+      <div class="flex items-center gap-1.5 sm:gap-3 min-w-0 flex-1">
+        <div class="w-7 h-7 sm:w-9 sm:h-9 shrink-0 rounded-xl bg-gradient-to-tr from-cyan-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-cyan-500/20 text-white font-black text-xs sm:text-base tracking-wider">
+          5G
+        </div>
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-1 sm:gap-2 min-w-0">
+            <span class="font-bold text-white text-sm sm:text-base tracking-wide truncate whitespace-nowrap" id="top-dev-name">U30Air 5G</span>
+            <span class="text-[10px] text-cyan-300/90 font-mono px-1.5 py-0.5 rounded-md bg-cyan-500/10 border border-cyan-500/20 shrink-0 whitespace-nowrap" id="top-panel-ver">--</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse-dot shrink-0"></span>
+            <span class="hidden sm:inline-flex shrink-0 whitespace-nowrap text-[11px] text-emerald-400 font-medium px-2 py-0.5 rounded-full bg-emerald-500/15 border border-emerald-500/30" id="top-conn-badge">读取中</span>
+          </div>
+          <div class="text-[11px] sm:text-xs text-slate-400 font-mono flex items-center gap-1.5 min-w-0">
+            <span id="top-host" class="truncate max-w-[72px] sm:max-w-none">u30air</span>
+            <span class="shrink-0">·</span>
+            <span id="top-ip" class="truncate">--</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- 快捷操作与状态按钮 -->
+      <div class="flex items-center gap-1 sm:gap-2.5 shrink-0">
+        <button type="button" data-action="openPasswordModal" title="点击修改面板登录密码" class="hidden sm:flex items-center gap-1.5 px-2.5 py-1 rounded-xl bg-slate-800/60 hover:bg-slate-800 border border-slate-800 hover:border-cyan-500/40 text-xs text-slate-300 hover:text-white transition shrink-0">
+          <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M16 7a4 4 0 11-8 0 4 4 0 018 0zM12 14a7 7 0 00-7 7h14a7 7 0 00-7-7z"></path></svg>
+          <span id="top-user-name" class="font-mono">admin</span>
+        </button>
+        <a href="./luci-preview.html" title="切换到 OpenWrt LuCI 主题实渲染预览" class="px-2 sm:px-2.5 py-1 min-h-[34px] sm:min-h-[36px] shrink-0 rounded-xl bg-cyan-500/15 hover:bg-cyan-500/25 text-cyan-300 border border-cyan-500/30 transition text-[11px] sm:text-xs font-semibold flex items-center gap-1 whitespace-nowrap"><span>LuCI 预览</span><span aria-hidden="true">↗</span></a>
+        <button type="button" data-action="fetchOverview" data-args="[true]" title="立即刷新数据" aria-label="立即刷新数据" class="p-1.5 sm:p-2 min-w-[34px] min-h-[34px] sm:min-w-[36px] sm:min-h-[36px] justify-center shrink-0 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-white border border-slate-700 transition flex items-center gap-1.5 text-xs">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+          <span class="hidden sm:inline">刷新</span>
+        </button>
+        <button type="button" data-action="openPasswordModal" title="修改面板登录密码" aria-label="修改面板登录密码" class="p-1.5 sm:p-2 min-w-[34px] min-h-[34px] sm:min-w-[36px] sm:min-h-[36px] justify-center shrink-0 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-300 hover:text-cyan-400 border border-slate-700 transition text-xs flex items-center gap-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 7a2 2 0 012 2m4 0a6 6 0 01-7.743 5.743L11 17H9v2H7v2H4a1 1 0 01-1-1v-2.586a1 1 0 01.293-.707l5.964-5.964A6 6 0 1121 9z"></path></svg>
+          <span class="hidden sm:inline">改密</span>
+        </button>
+        <button type="button" data-action="doLogout" title="退出登录" aria-label="退出登录" class="p-1.5 sm:p-2 min-w-[34px] min-h-[34px] sm:min-w-[36px] sm:min-h-[36px] justify-center shrink-0 rounded-xl bg-slate-800/80 hover:bg-slate-700 text-slate-400 hover:text-rose-400 border border-slate-700 transition text-xs flex items-center gap-1">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"></path></svg>
+          <span class="hidden sm:inline">退出</span>
+        </button>
+        <button type="button" data-action="quickAction" data-arg="reboot" title="重启设备" aria-label="重启设备" class="p-1.5 sm:px-3 sm:py-1.5 min-w-[34px] min-h-[34px] sm:min-w-[36px] sm:min-h-[36px] justify-center shrink-0 rounded-xl bg-rose-500/10 hover:bg-rose-500/20 text-rose-400 border border-rose-500/20 transition text-xs font-medium flex items-center gap-1.5">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 10V3L4 14h7v7l9-11h-7z"></path></svg>
+          <span class="hidden sm:inline">重启</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 核心功能二级 Tab 切换栏 -->
+    <div class="max-w-7xl mx-auto px-3 sm:px-6 overflow-x-auto no-scrollbar">
+      <nav class="flex space-x-1 border-t border-slate-800/60 py-1 sm:py-1.5 text-xs font-medium" id="tab-nav-bar">
+        <button type="button" data-action="switchTab" data-arg="overview" class="tab-btn nav-tab-active px-2.5 sm:px-3 py-1.5 rounded-lg border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition whitespace-nowrap shrink-0" data-tab="overview">概览</button>
+        <button type="button" data-action="switchTab" data-arg="network" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition whitespace-nowrap shrink-0" data-tab="network">移动网络</button>
+        <button type="button" data-action="switchTab" data-arg="esim" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition whitespace-nowrap shrink-0 flex items-center gap-1" data-tab="esim">eSIM / VoWiFi <span id="nav-esim-count" class="hidden px-1.5 py-0.5 rounded-full text-[10px] bg-purple-500/20 text-purple-300 border border-purple-500/30 font-mono">0</span><span id="nav-vowifi-unread" class="hidden px-1.5 py-0.5 rounded-full text-[10px] font-mono font-bold bg-emerald-500 text-black leading-none">0</span></button>
+        <button type="button" data-action="switchTab" data-arg="sms" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition whitespace-nowrap shrink-0" data-tab="sms">短信</button>
+        <button type="button" data-action="switchTab" data-arg="at" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition whitespace-nowrap shrink-0" data-tab="at">AT 终端</button>
+        <button type="button" data-action="switchTab" data-arg="traffic" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition whitespace-nowrap shrink-0" data-tab="traffic">流量统计</button>
+        <button type="button" data-action="switchTab" data-arg="wifi" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition whitespace-nowrap shrink-0 flex items-center gap-1" data-tab="wifi">Wi-Fi <span id="nav-wifi-count" class="hidden px-1.5 py-0.5 rounded-full text-[10px] bg-emerald-500/20 text-emerald-400 border border-emerald-500/30 font-mono">0</span></button>
+        <button type="button" data-action="switchTab" data-arg="vpn" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition whitespace-nowrap shrink-0" data-tab="vpn">VPN</button>
+        <button type="button" data-action="switchTab" data-arg="power" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition whitespace-nowrap shrink-0" data-tab="power">电源和 CPU</button>
+        <button type="button" data-action="switchTab" data-arg="system" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition whitespace-nowrap shrink-0" data-tab="system">系统</button>
+        <button type="button" data-action="switchTab" data-arg="backup" class="tab-btn px-2.5 sm:px-3 py-1.5 rounded-lg border-b-2 border-transparent text-slate-400 hover:text-slate-200 transition whitespace-nowrap shrink-0" data-tab="backup">备份</button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主体内容容器 -->
+  <main class="flex-1 max-w-7xl w-full mx-auto px-3 py-3.5 sm:p-6 space-y-4 sm:space-y-5">
+
+    <!-- ========================================================================= -->
+    <!-- 1. 概览 (OVERVIEW) -->
+    <!-- ========================================================================= -->
+    <section id="panel-overview" class="tab-panel space-y-5">
+      <p id="overview-stale" class="hidden text-sm text-amber-300" role="status"></p>
+      <!-- 月度流量配额超限预警横幅 (超出阈值时动态展示) -->
+      <div id="ov-traffic-alert-banner" class="hidden p-3.5 rounded-2xl bg-amber-500/15 border border-amber-500/40 flex flex-col sm:flex-row sm:items-center justify-between gap-2 text-xs">
+        <div class="flex items-center gap-2.5">
+          <span class="text-base" id="ov-traffic-alert-icon">⚠️</span>
+          <div>
+            <div class="font-bold text-amber-300" id="ov-traffic-alert-title">月度流量配额预警</div>
+            <div class="text-slate-300 text-[11px] font-mono mt-0.5" id="ov-traffic-alert-desc">本周期已使用 --</div>
+          </div>
+        </div>
+        <button type="button" data-action="switchTab" data-arg="traffic" class="px-3 py-1.5 rounded-xl bg-amber-500/20 hover:bg-amber-500/30 text-amber-200 border border-amber-500/40 font-semibold transition shrink-0 self-start sm:self-auto">
+          管理流量限额 &rarr;
+        </button>
+      </div>
+
+      <!-- 顶部 4 大核心指标卡 (5G信号、实时速率、电池、温度) -->
+      <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+        <!-- 蜂窝 5G & 签约状态卡片 -->
+        <div class="glass-card rounded-2xl p-4 flex flex-col justify-between relative overflow-hidden group">
+          <div class="flex items-center justify-between gap-2 mb-1.5">
+            <div class="flex items-center gap-2 min-w-0">
+              <div class="w-7 h-7 shrink-0 rounded-lg bg-red-500/15 border border-red-500/30 flex items-center justify-center text-red-400" id="ov-op-icon">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="9"></circle><path d="M12 3a9 9 0 0 0 0 18M3 12h18"></path></svg>
+              </div>
+              <div class="min-w-0">
+                <div class="text-sm sm:text-base font-bold text-white tracking-tight leading-tight truncate" id="ov-operator">--</div>
+                <div class="flex items-center gap-1.5 mt-0.5 flex-wrap">
+                  <span class="text-[10px] font-bold text-cyan-400 bg-cyan-500/15 border border-cyan-500/30 px-1.5 py-0.5 rounded font-mono whitespace-nowrap" id="ov-rat">--</span>
+                  <span class="text-[10px] font-bold text-sky-300 bg-sky-950/60 border border-sky-800/60 px-1.5 py-0.5 rounded font-mono whitespace-nowrap" id="ov-band">--</span>
+                  <!-- 信号格 -->
+                  <div class="flex items-end gap-0.5 h-3 ml-0.5 shrink-0" id="sig-bars">
+                    <span class="w-1 h-1.5 bg-cyan-400 rounded-sm"></span>
+                    <span class="w-1 h-2 bg-cyan-400 rounded-sm"></span>
+                    <span class="w-1 h-2.5 bg-cyan-400 rounded-sm"></span>
+                    <span class="w-1 h-3 bg-cyan-400 rounded-sm"></span>
+                    <span class="w-1 h-3 bg-slate-700 rounded-sm"></span>
+                  </div>
+                </div>
+              </div>
+            </div>
+            <span class="flex items-center gap-1.5 px-2 py-0.5 rounded-full text-[10px] sm:text-[11px] font-medium bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 whitespace-nowrap shrink-0" id="ov-conn-status">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+              读取中
+            </span>
+          </div>
+
+          <!-- 签约状态 Capsule (参考图中央胶囊条) -->
+          <div class="my-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900/90 border border-slate-800/90 flex flex-wrap items-center justify-between gap-1 text-xs shadow-inner">
+            <span class="text-slate-400 text-[11px] font-medium whitespace-nowrap">签约状态:</span>
+            <span class="font-bold text-white font-mono text-[11px] px-1.5 py-0.5 rounded bg-slate-800/80 border border-slate-700/50 whitespace-nowrap" id="ov-qci">--</span>
+            <div class="flex items-center gap-2 font-mono font-bold text-xs">
+              <span class="inline-flex items-center gap-1 text-cyan-300 whitespace-nowrap">
+                <span class="w-3.5 h-3.5 rounded-full bg-cyan-400/20 text-cyan-400 flex items-center justify-center text-[10px] font-black">↓</span>
+                <span id="ov-dl-rate">--</span>
+              </span>
+              <span class="inline-flex items-center gap-1 text-cyan-300 whitespace-nowrap">
+                <span class="w-3.5 h-3.5 rounded-full bg-cyan-400/20 text-cyan-400 flex items-center justify-center text-[10px] font-black">↑</span>
+                <span id="ov-ul-rate">--</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- 底部三列数值：RSRP, SINR / SNR, RSRQ (参考图底部) -->
+          <div class="grid grid-cols-3 gap-1 pt-1.5 border-t border-slate-800/60 text-center">
+            <div>
+              <div class="text-[10px] text-slate-400 font-medium">RSRP</div>
+              <div class="text-xs sm:text-sm font-bold font-mono text-cyan-300 mt-0.5" id="ov-rsrp">--</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-400 font-medium">SINR / SNR</div>
+              <div class="text-xs sm:text-sm font-bold font-mono text-emerald-400 mt-0.5" id="ov-sinr">--</div>
+            </div>
+            <div>
+              <div class="text-[10px] text-slate-400 font-medium">RSRQ</div>
+              <div class="text-xs sm:text-sm font-bold font-mono text-slate-300 mt-0.5" id="ov-rsrq">--</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 实时吞吐流速 -->
+        <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between">
+            <span class="text-xs text-slate-400 font-medium">实时网络吞吐</span>
+            <span class="w-2 h-2 rounded-full bg-emerald-400"></span>
+          </div>
+          <div class="grid grid-cols-2 gap-2 my-1">
+            <div>
+              <div class="text-[11px] text-emerald-400 flex items-center gap-1 font-medium">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M19 14l-7 7m0 0l-7-7m7 7V3"></path></svg>
+                下行下载
+              </div>
+              <div class="text-lg font-bold text-white font-mono mt-0.5" id="ov-rx-speed">0.0 <span class="text-xs font-normal text-slate-400">KB/s</span></div>
+            </div>
+            <div>
+              <div class="text-[11px] text-indigo-400 flex items-center gap-1 font-medium">
+                <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2.5" d="M5 10l7-7m0 0l7 7m-7-7v18"></path></svg>
+                上行上传
+              </div>
+              <div class="text-lg font-bold text-white font-mono mt-0.5" id="ov-tx-speed">0.0 <span class="text-xs font-normal text-slate-400">KB/s</span></div>
+            </div>
+          </div>
+          <div class="text-[11px] text-slate-500 truncate" id="ov-iface">接口: sipa_eth0</div>
+        </div>
+
+        <!-- 电池状态 (精确充放电状态监测) -->
+        <div class="glass-card rounded-2xl p-4 flex flex-col justify-between relative overflow-hidden">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs text-slate-400 font-medium">内置电池</span>
+            <span class="text-[10px] sm:text-[11px] font-semibold px-2 py-0.5 rounded-full flex items-center gap-1 bg-emerald-500/15 text-emerald-400 border border-emerald-500/30 whitespace-nowrap shrink-0" id="ov-bat-badge">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse" id="ov-bat-dot"></span>
+              <span id="ov-bat-status">读取中</span>
+            </span>
+          </div>
+          <div class="my-1">
+            <div class="flex items-baseline gap-2">
+              <span class="text-2xl font-bold text-white font-mono" id="ov-bat-cap">--%</span>
+              <span class="text-xs text-slate-400 font-mono" id="ov-bat-volt">--</span>
+            </div>
+            <div class="w-full bg-slate-800 rounded-full h-1.5 mt-2 overflow-hidden">
+              <div class="bg-gradient-to-r from-emerald-500 to-teal-400 h-1.5 rounded-full transition-all duration-500" id="ov-bat-bar" style="width: 0%"></div>
+            </div>
+          </div>
+          <div class="text-[11px] text-slate-500 flex flex-wrap justify-between items-center gap-x-2 gap-y-0.5" id="ov-bat-detail">
+            <span>电芯 <span id="ov-bat-temp" class="text-slate-300 font-mono">--°C</span></span>
+            <span id="ov-bat-plugged" class="text-emerald-400 font-mono text-[10px]">Type-C 供电</span>
+          </div>
+        </div>
+
+        <!-- 核心温控与运行时间 (多路硬件热敏传感器汇总) -->
+        <div class="glass-card rounded-2xl p-4 flex flex-col justify-between">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs text-slate-400 font-medium">设备温控与运行</span>
+            <span class="text-[10px] text-emerald-400 font-semibold px-2 py-0.5 bg-emerald-500/15 border border-emerald-500/30 rounded-full whitespace-nowrap shrink-0" id="ov-temp-badge">读取中</span>
+          </div>
+          <div class="my-1.5">
+            <div class="flex flex-wrap items-baseline justify-between gap-x-2 gap-y-1">
+              <div class="flex items-baseline gap-2">
+                <span class="text-2xl font-bold text-amber-400 font-mono" id="ov-temp">--°C</span>
+                <span class="text-[11px] text-slate-400 font-mono">SoC 展锐 Modem</span>
+              </div>
+              <span class="text-[10px] text-slate-500 font-mono" id="ov-temp-board-wrap">主板 <span id="ov-temp-board" class="text-slate-300">--°C</span></span>
+            </div>
+            <div class="w-full bg-slate-800 rounded-full h-1.5 mt-1.5 overflow-hidden">
+              <div class="bg-gradient-to-r from-emerald-400 via-amber-400 to-rose-500 h-1.5 rounded-full transition-all duration-500" id="ov-temp-bar" style="width: 0%"></div>
+            </div>
+            <!-- 四路核心子系统实时温度矩阵 -->
+            <div class="grid grid-cols-4 gap-1.5 mt-2.5 pt-2 border-t border-slate-800/70 text-center">
+              <div class="bg-slate-900/70 rounded-lg py-1 px-1 border border-slate-800/80">
+                <div class="text-[9px] text-slate-400 leading-tight">CPU大核</div>
+                <div class="text-[11px] font-bold font-mono text-amber-300 mt-0.5" id="ov-temp-cpu">--°C</div>
+              </div>
+              <div class="bg-slate-900/70 rounded-lg py-1 px-1 border border-slate-800/80">
+                <div class="text-[9px] text-slate-400 leading-tight">5G基带</div>
+                <div class="text-[11px] font-bold font-mono text-cyan-300 mt-0.5" id="ov-temp-modem">--°C</div>
+              </div>
+              <div class="bg-slate-900/70 rounded-lg py-1 px-1 border border-slate-800/80">
+                <div class="text-[9px] text-slate-400 leading-tight">射频PA</div>
+                <div class="text-[11px] font-bold font-mono text-sky-300 mt-0.5" id="ov-temp-pa">--°C</div>
+              </div>
+              <div class="bg-slate-900/70 rounded-lg py-1 px-1 border border-slate-800/80">
+                <div class="text-[9px] text-slate-400 leading-tight">锂电池</div>
+                <div class="text-[11px] font-bold font-mono text-emerald-400 mt-0.5" id="ov-temp-bat">--°C</div>
+              </div>
+            </div>
+          </div>
+          <div class="text-[11px] text-slate-500 truncate pt-0.5" id="ov-uptime">已连续运行: --</div>
+        </div>
+      </div>
+
+      <!-- 中间区：左侧 2 列 Canvas 动态流量走势图，右侧 1 列系统资源 -->
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-4 sm:gap-5">
+        <!-- 实时流量图 (增强版：高动态自适应量程 + 贝塞尔平滑波形 + 霓虹发光刻度) -->
+        <div class="lg:col-span-2 glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+          <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pb-3 border-b border-slate-800/80">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <h2 class="text-sm sm:text-base font-semibold text-white flex items-center gap-2">
+                  <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 7h8m0 0v8m0-8l-8 8-4-4-6 6"></path></svg>
+                  实时网络吞吐曲线
+                </h2>
+                <span class="px-2 py-0.5 rounded text-[10px] font-bold bg-cyan-500/10 text-cyan-400 border border-cyan-500/20 whitespace-nowrap" id="chart-scale-badge">动态量程自适应</span>
+              </div>
+              <p class="text-xs text-slate-400 mt-0.5">每秒硬件级采样蜂窝接口，灵敏呈现高低网速微幅波动</p>
+            </div>
+
+            <div class="flex flex-wrap items-center gap-2 sm:gap-3 text-xs font-mono">
+              <span class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-cyan-500/10 border border-cyan-500/20 text-cyan-300">
+                <span class="w-2 h-2 rounded-full bg-cyan-400 animate-pulse"></span>
+                <span>下行 (RX): </span>
+                <span id="chart-cur-rx" class="font-bold">0.0 KB/s</span>
+              </span>
+              <span class="flex items-center gap-1.5 px-2 py-1 rounded-lg bg-purple-500/10 border border-purple-500/20 text-purple-300">
+                <span class="w-2 h-2 rounded-full bg-purple-400 animate-pulse"></span>
+                <span>上行 (TX): </span>
+                <span id="chart-cur-tx" class="font-bold">0.0 KB/s</span>
+              </span>
+            </div>
+          </div>
+
+          <!-- 加大高度至 h-60 (240px)，提供充足视觉起伏空间 -->
+          <div class="w-full h-48 sm:h-60 my-3 relative rounded-xl bg-slate-950/60 border border-slate-800/60 p-2 overflow-hidden">
+            <canvas id="trafficCanvas" class="w-full h-full block"></canvas>
+          </div>
+
+          <div class="grid grid-cols-3 gap-2 sm:gap-3 pt-3 border-t border-slate-800/80 text-center">
+            <div class="bg-slate-900/40 p-2 sm:p-2.5 rounded-xl border border-slate-800/60">
+              <div class="text-[10px] sm:text-[11px] text-slate-400">今日消耗</div>
+              <div class="text-sm sm:text-base font-bold text-white font-mono mt-0.5" id="ov-today-traffic">--</div>
+            </div>
+            <div class="bg-slate-900/40 p-2 sm:p-2.5 rounded-xl border border-slate-800/60">
+              <div class="text-[10px] sm:text-[11px] text-slate-400">本期用量</div>
+              <div class="text-sm sm:text-base font-bold text-cyan-400 font-mono mt-0.5" id="ov-cycle-traffic">--</div>
+            </div>
+            <div class="bg-slate-900/40 p-2 sm:p-2.5 rounded-xl border border-slate-800/60">
+              <div class="text-[10px] sm:text-[11px] text-slate-400">计费周期剩余</div>
+              <div class="text-sm sm:text-base font-bold text-white font-mono mt-0.5" id="ov-days-left">-- 天</div>
+            </div>
+          </div>
+
+          <!-- 流量配额预警进度条 (设置上限后动态展示) -->
+          <div id="ov-quota-bar-wrap" class="hidden pt-2">
+            <div class="flex justify-between items-center text-[11px] mb-1">
+              <span class="text-slate-400" id="ov-quota-label">月度流量配额使用率</span>
+              <span class="font-mono font-bold text-cyan-400" id="ov-quota-pct">0%</span>
+            </div>
+            <div class="w-full bg-slate-800 rounded-full h-1.5 overflow-hidden">
+              <div id="ov-quota-bar" class="bg-gradient-to-r from-cyan-500 to-emerald-400 h-1.5 rounded-full transition-all duration-500" style="width: 0%"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 系统运行与蜂窝网络状态卡 -->
+        <div class="glass-card rounded-2xl p-4 sm:p-5 flex flex-col justify-between">
+          <div>
+            <!-- 卡片头部标题 -->
+            <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-800/80">
+              <h2 class="text-sm sm:text-base font-semibold text-white flex items-center gap-2">
+                <svg class="w-4 h-4 text-cyan-400 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 3v2m6-2v2M9 19v2m6-2v2M5 9H3m2 6H3m18-6h-2m2 6h-2M7 19h10a2 2 0 002-2V7a2 2 0 00-2-2H7a2 2 0 00-2 2v10a2 2 0 002 2zM9 9h6v6H9V9z"></path>
+                </svg>
+                系统运行与蜂窝网络
+              </h2>
+              <span class="text-[11px] font-mono px-2 py-0.5 rounded-full bg-slate-800/80 border border-slate-700/60 text-slate-300 whitespace-nowrap shrink-0">OpenWrt 24.10</span>
+            </div>
+
+            <div class="space-y-3.5 my-3.5">
+              <!-- 硬件与存储负载 -->
+              <div class="space-y-3">
+                <!-- RAM -->
+                <div>
+                  <div class="flex flex-wrap justify-between items-center gap-1.5 text-xs mb-1.5">
+                    <span class="text-slate-400 font-medium flex items-center gap-1.5">
+                      <svg class="w-3.5 h-3.5 text-blue-400 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 6h16M4 12h16M4 18h16"></path></svg>
+                      运行内存 (RAM)
+                    </span>
+                    <div class="flex items-center gap-2 shrink-0">
+                      <span class="text-slate-300 font-mono text-[11px]" id="ov-ram-txt">--</span>
+                      <button type="button" data-action="dropSystemCaches" class="px-2 py-1 sm:px-1.5 sm:py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-cyan-400 border border-slate-700 text-[10px] transition whitespace-nowrap" title="安全释放 Linux PageCache 缓存，回收空闲内存">释放缓存</button>
+                    </div>
+                  </div>
+                  <div class="w-full bg-slate-800/90 rounded-full h-1.5 overflow-hidden">
+                    <div class="bg-gradient-to-r from-blue-500 to-indigo-500 h-1.5 rounded-full transition-all duration-500" id="ov-ram-bar" style="width: 0%"></div>
+                  </div>
+                </div>
+
+                <!-- Storage -->
+                <div>
+                  <div class="flex justify-between items-center text-xs mb-1.5">
+                    <span class="text-slate-400 font-medium flex items-center gap-1.5">
+                      <svg class="w-3.5 h-3.5 text-teal-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 7v10c0 2 1.5 3 3.5 3h9c2 0 3.5-1 3.5-3V7c0-2-1.5-3-3.5-3h-9C5.5 4 4 5 4 7z"></path><path d="M9 12h6"></path></svg>
+                      根存储系统
+                    </span>
+                    <span class="text-slate-300 font-mono text-[11px]" id="ov-disk-txt">--</span>
+                  </div>
+                  <div class="w-full bg-slate-800/90 rounded-full h-1.5 overflow-hidden">
+                    <div class="bg-gradient-to-r from-emerald-500 to-teal-400 h-1.5 rounded-full transition-all duration-500" id="ov-disk-bar" style="width: 0%"></div>
+                  </div>
+                </div>
+              </div>
+
+              <!-- 蜂窝公网双栈出口独立视窗 -->
+              <div class="p-3 rounded-xl bg-slate-900/80 border border-slate-800/90 space-y-2.5 shadow-inner">
+                <div class="flex items-center justify-between text-[11px] pb-1.5 border-b border-slate-800/60">
+                  <span class="text-slate-400 font-medium flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 text-cyan-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 12a9 9 0 01-9 9m9-9a9 9 0 00-9-9m9 9H3m9 9a9 9 0 01-9-9m9 9c1.657 0 3-4.03 3-9s-1.343-9-3-9m0 18c-1.657 0-3-4.03-3-9s1.343-9 3-9m-9 9a9 9 0 019-9"></path></svg>
+                    蜂窝公网双栈 (WAN)
+                  </span>
+                  <span class="text-[10px] text-emerald-400 font-mono bg-emerald-500/10 border border-emerald-500/20 px-1.5 py-0.5 rounded flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                    IPv4 / IPv6
+                  </span>
+                </div>
+
+                <!-- IPv4 -->
+                <div class="flex items-center justify-between text-xs">
+                  <span class="text-slate-400 flex items-center gap-1.5 font-medium">
+                    <span class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(52,211,153,0.5)]"></span>
+                    公网 IPv4
+                  </span>
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-mono text-emerald-400 font-bold text-xs tracking-tight select-all cursor-pointer hover:underline" id="ov-cell-ipv4" title="点击复制公网 IPv4" data-action="copySelfText" data-arg="公网 IPv4">读取中...</span>
+                    <button type="button" data-action="copyElemText" data-arg="ov-cell-ipv4" data-arg2="公网 IPv4" class="text-slate-500 hover:text-slate-300 transition" title="复制公网 IPv4">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                    </button>
+                  </div>
+                </div>
+
+                <!-- IPv6 -->
+                <div class="flex items-start justify-between gap-2 text-xs pt-1.5 border-t border-slate-800/40">
+                  <span class="text-slate-400 flex items-center gap-1.5 font-medium shrink-0 pt-0.5">
+                    <span class="w-2 h-2 rounded-full bg-cyan-400 shadow-[0_0_8px_rgba(34,211,238,0.5)]"></span>
+                    公网 IPv6
+                  </span>
+                  <div class="flex items-start justify-end gap-1.5 min-w-0 flex-1 max-w-[240px]">
+                    <span class="font-mono text-cyan-400 font-medium text-[11px] sm:text-xs text-right break-all leading-snug select-all cursor-pointer hover:underline" id="ov-cell-ipv6" title="点击复制 IPv6" data-action="copySelfText" data-arg="IPv6">读取中...</span>
+                    <button type="button" data-action="copyElemText" data-arg="ov-cell-ipv6" data-arg2="IPv6" class="text-slate-500 hover:text-slate-300 transition shrink-0 pt-0.5" title="复制 IPv6">
+                      <svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 16H6a2 2 0 01-2-2V6a2 2 0 012-2h8a2 2 0 012 2v2m-6 12h8a2 2 0 002-2v-8a2 2 0 00-2-2h-8a2 2 0 00-2 2v8a2 2 0 002 2z"></path></svg>
+                    </button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- 快捷操作区 -->
+          <div class="border-t border-slate-800/80 pt-3 space-y-2.5">
+            <div class="text-[11px] text-slate-400 flex items-center justify-between">
+              <span>网络自愈与 5G 快捷锁频</span>
+              <span class="text-[10px] text-slate-500 font-mono">蜂窝链路自愈</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2">
+              <button type="button" data-action="quickAction" data-arg="reconnect-data" class="p-2.5 bg-slate-900/90 hover:bg-slate-800/90 border border-slate-800/90 hover:border-cyan-500/40 rounded-xl text-left transition group">
+                <div class="text-xs text-cyan-400 group-hover:text-cyan-300 font-medium flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path></svg>
+                  重连蜂窝数据
+                </div>
+                <div class="text-[10px] text-slate-500 mt-0.5">重置移动网络拨号</div>
+              </button>
+              <button type="button" data-action="quickAction" data-arg="restart-modem" class="p-2.5 bg-slate-900/90 hover:bg-slate-800/90 border border-slate-800/90 hover:border-indigo-500/40 rounded-xl text-left transition group">
+                <div class="text-xs text-indigo-400 group-hover:text-indigo-300 font-medium flex items-center gap-1.5">
+                  <svg class="w-3.5 h-3.5 shrink-0" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path></svg>
+                  重启调制解调器
+                </div>
+                <div class="text-[10px] text-slate-500 mt-0.5">基站重新搜网注册</div>
+              </button>
+            </div>
+            <div class="grid grid-cols-4 gap-1.5 text-[11px] font-mono">
+              <button type="button" data-action="quickLockBand" data-arg="41" class="py-2 sm:py-1.5 px-1.5 rounded-lg bg-slate-900/90 hover:bg-cyan-950/60 border border-slate-800 hover:border-cyan-500/40 text-cyan-300 transition text-center whitespace-nowrap" title="快速锁定移动主力频段 N41">锁 N41</button>
+              <button type="button" data-action="quickLockBand" data-arg="78" class="py-2 sm:py-1.5 px-1.5 rounded-lg bg-slate-900/90 hover:bg-cyan-950/60 border border-slate-800 hover:border-cyan-500/40 text-cyan-300 transition text-center whitespace-nowrap" title="快速锁定电信/联通主力频段 N78">锁 N78</button>
+              <button type="button" data-action="quickLockBand" data-arg="28" class="py-2 sm:py-1.5 px-1.5 rounded-lg bg-slate-900/90 hover:bg-cyan-950/60 border border-slate-800 hover:border-cyan-500/40 text-cyan-300 transition text-center whitespace-nowrap" title="快速锁定 700M 黄金穿墙频段 N28">锁 N28</button>
+              <button type="button" data-action="quickLockBand" data-arg="unlock" class="py-2 sm:py-1.5 px-1.5 rounded-lg bg-slate-900/90 hover:bg-emerald-950/60 border border-slate-800 hover:border-emerald-500/40 text-emerald-300 transition text-center whitespace-nowrap" title="恢复全频段自动选网">全频段</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- ========================================================================= -->
+    <!-- 2. 移动网络 (NETWORK & DUAL-SIM CONTROL CENTER) -->
+    <!-- ========================================================================= -->
+    <section id="panel-network" class="tab-panel space-y-5 hidden" data-panel-lazy="network"></section>
+
+    <!-- ========================================================================= -->
+    <!-- 2.5 eSIM 与 Wi-Fi 通话 -->
+    <!-- ========================================================================= -->
+    <section id="panel-esim" class="tab-panel space-y-4 hidden" data-panel-lazy="esim"></section>
+
+    <!-- ========================================================================= -->
+    <!-- 3. 短信与通信中心 (SMS, OTP PUSH, USSD & CALL KEEP-ALIVE) -->
+    <!-- ========================================================================= -->
+    <section id="panel-sms" class="tab-panel space-y-5 hidden" data-panel-lazy="sms"></section>
+
+    <!-- ========================================================================= -->
+    <!-- 4. AT 终端 (AT TERMINAL) -->
+    <!-- ========================================================================= -->
+    <section id="panel-at" class="tab-panel space-y-4 hidden font-mono" data-panel-lazy="at"></section>
+
+    <!-- ========================================================================= -->
+    <!-- 5. 流量统计 (TRAFFIC - PER ICCID LEDGER) -->
+    <!-- ========================================================================= -->
+    <section id="panel-traffic" class="tab-panel space-y-5 hidden" data-panel-lazy="traffic"></section>
+
+    <!-- ========================================================================= -->
+    <!-- 6. Wi-Fi (HOTSPOT, CLIENT & TERMINAL MANAGEMENT) -->
+    <!-- ========================================================================= -->
+    <section id="panel-wifi" class="tab-panel space-y-5 hidden" data-panel-lazy="wifi"></section>
+
+    <!-- ========================================================================= -->
+    <!-- 7. VPN (自适应单订阅 / 多订阅策略组分流 / 测速 / 订阅管理 / 日志) -->
+    <!-- ========================================================================= -->
+    <section id="panel-vpn" class="tab-panel space-y-5 hidden" data-panel-lazy="vpn"></section>
+
+    <!-- ========================================================================= -->
+    <!-- 8. 电源和 CPU (POWER & CPU) -->
+    <!-- ========================================================================= -->
+    <section id="panel-power" class="tab-panel space-y-5 hidden" data-panel-lazy="power"></section>
+
+    <!-- ========================================================================= -->
+    <!-- 9. 系统 (SYSTEM) -->
+    <!-- ========================================================================= -->
+    <section id="panel-system" class="tab-panel space-y-5 hidden" data-panel-lazy="system"></section>
+
+    <!-- ========================================================================= -->
+    <!-- 10. 备份 (BACKUP) -->
+    <!-- ========================================================================= -->
+    <section id="panel-backup" class="tab-panel space-y-5 hidden" data-panel-lazy="backup"></section>
+
+  </main>
+
+  <!-- SIM 卡片数字档案与独立流量策略编辑弹窗 -->
+  <div id="sim-profile-modal" class="fixed inset-0 z-50 hidden mobile-modal-scroll bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl border border-slate-700 w-full max-w-lg p-4 sm:p-5 space-y-4 text-xs shadow-2xl">
+      <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-800">
+        <div class="min-w-0">
+          <h3 class="text-sm font-bold text-white" id="sim-prof-modal-title">编辑 SIM 卡片档案与独立限额</h3>
+          <p class="text-[11px] text-cyan-400 font-mono mt-0.5 truncate" id="sim-prof-modal-iccid">ICCID: --</p>
+        </div>
+        <button type="button" data-action="closeSimProfileModal" aria-label="关闭弹窗" class="text-slate-400 hover:text-white text-base w-9 h-9 flex items-center justify-center rounded-lg hover:bg-slate-800/80 transition shrink-0">✕</button>
+      </div>
+      <input type="hidden" id="sim-prof-slot" value="1">
+      <input type="hidden" id="sim-prof-raw-iccid" value="">
+      <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <div>
+          <label class="text-slate-400">卡片备注昵称</label>
+          <input type="text" id="sim-prof-nickname" placeholder="如: 主力移动200G / 9eSIM保号卡" class="w-full mt-1 bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-white">
+        </div>
+        <div>
+          <label class="text-slate-400">本机号码 (备忘)</label>
+          <input type="text" id="sim-prof-phone" placeholder="如: 138xxxx / +447..." class="w-full mt-1 bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-white font-mono">
+        </div>
+        <div>
+          <label class="text-slate-400">运营商显示名 (可选覆盖)</label>
+          <input type="text" id="sim-prof-carrier" placeholder="留空自动识别" class="w-full mt-1 bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-white">
+        </div>
+        <div>
+          <label class="text-slate-400">每月账单结算日 (1~31)</label>
+          <input type="number" id="sim-prof-reset-day" min="1" max="31" value="1" class="w-full mt-1 bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-white font-mono">
+        </div>
+        <div>
+          <label class="text-slate-400">月度流量上限 (GB, 0 不限)</label>
+          <input type="number" id="sim-prof-cap-gb" min="0" step="0.5" value="0" class="w-full mt-1 bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-white font-mono">
+        </div>
+        <div>
+          <label class="text-slate-400">单日流量上限 (GB, 0 不限)</label>
+          <input type="number" id="sim-prof-daily-gb" min="0" step="0.5" value="0" class="w-full mt-1 bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-white font-mono">
+        </div>
+        <div>
+          <label class="text-slate-400">预警阈值 (%)</label>
+          <input type="number" id="sim-prof-warn-pct" min="50" max="99" value="85" class="w-full mt-1 bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-white font-mono">
+        </div>
+        <div>
+          <label class="text-slate-400">流量超额自动保护策略</label>
+          <select id="sim-prof-over-action" class="w-full mt-1 bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-white">
+            <option value="none">仅高亮预警 (不断网)</option>
+            <option value="cut_data">超额自动断开蜂窝数据</option>
+            <option value="switch_sim">⚡ 超额自动热切换至备用卡</option>
+          </select>
+        </div>
+      </div>
+      <div>
+        <label class="text-slate-400">套餐与保号备忘说明</label>
+        <input type="text" id="sim-prof-notes" placeholder="如: 每 180 天发短信保号 / 已写 Giffgaff + ClubSIM" class="w-full mt-1 bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-white">
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+        <button type="button" data-action="closeSimProfileModal" class="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300">取消</button>
+        <button type="button" data-action="submitSimProfile" class="px-5 py-1.5 rounded-xl bg-cyan-600 hover:bg-cyan-500 text-black font-bold">保存卡片档案</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 闪切接码防失联模式弹窗 -->
+  <div id="sim-flash-modal" class="fixed inset-0 z-50 hidden mobile-modal-scroll bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl border border-amber-500/40 w-full max-w-md p-4 sm:p-5 space-y-4 text-xs shadow-2xl">
+      <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-800">
+        <h3 class="text-sm font-bold text-amber-300 flex items-center gap-1.5">⏱️ 启动闪切接码</h3>
+        <button type="button" data-action="closeFlashSwitchModal" aria-label="关闭弹窗" class="text-slate-400 hover:text-white text-base w-9 h-9 flex items-center justify-center rounded-lg hover:bg-slate-800/80 transition shrink-0">✕</button>
+      </div>
+      <input type="hidden" id="sim-flash-target-slot" value="2">
+      <div class="p-3 rounded-xl bg-amber-950/30 border border-amber-500/30 text-slate-300 leading-relaxed">
+        闪切会临时换卡接收短信，<strong class="text-amber-300">可能中断上网与远程连接</strong>。监听结束后，设备会尝试切回原卡。请核对实际联网状态，远程操作前确保可以在本地恢复。
+      </div>
+      <div class="space-y-2.5">
+        <div>
+          <label class="text-slate-400">最长驻网等待时间</label>
+          <select id="sim-flash-duration" class="w-full mt-1 bg-slate-900 border border-slate-800 rounded-xl px-3 py-1.5 text-white font-mono">
+            <option value="60">60 秒 (快速接码)</option>
+            <option value="120" selected>120 秒 (推荐标准接码)</option>
+            <option value="180">180 秒 (海外漫游慢速驻网)</option>
+            <option value="240">240 秒 (首次搜网激活)</option>
+          </select>
+        </div>
+        <label class="flex items-center gap-2 cursor-pointer pt-1">
+          <input type="checkbox" id="sim-flash-early-return" checked class="rounded border-slate-700 text-emerald-500">
+          <span class="text-slate-200">收到新短信后提前结束监听，尝试切回主卡</span>
+        </label>
+        <label class="flex items-center gap-2 cursor-pointer">
+          <input type="checkbox" id="sim-flash-radio-only" checked class="rounded border-slate-700 text-cyan-500">
+          <span class="text-slate-200">纯信令驻网接码 (不发起副卡数据拨号，防止海外保号卡产生漫游流量费)</span>
+        </label>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+        <button type="button" data-action="closeFlashSwitchModal" class="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300">取消</button>
+        <button type="button" data-action="submitFlashSwitch" class="px-5 py-1.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-black font-bold">开始闪切接码</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 修改系统与面板密码弹窗 -->
+  <div id="password-modal" role="dialog" aria-modal="true" aria-labelledby="pwd-modal-title" class="fixed inset-0 z-50 hidden mobile-modal-scroll bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl border border-cyan-500/30 w-full max-w-md p-4 sm:p-5 space-y-4 text-xs shadow-2xl">
+      <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-800">
+        <h3 id="pwd-modal-title" class="text-sm font-bold text-white flex items-center gap-1.5">🔐 修改面板登录密码</h3>
+        <button type="button" data-action="closePasswordModal" aria-label="关闭弹窗" class="text-slate-400 hover:text-white text-base w-9 h-9 flex items-center justify-center rounded-lg hover:bg-slate-800/80 transition shrink-0">✕</button>
+      </div>
+      <div class="p-3 rounded-xl bg-cyan-950/30 border border-cyan-500/25 text-slate-300 leading-relaxed space-y-1">
+        <div>当前系统账号：<strong id="pwd-modal-user" class="text-cyan-400 font-mono">admin</strong></div>
+        <div>修改后将<strong class="text-amber-300">同时更新这个系统账号的密码（sudo 也使用它）</strong>，并自动吊销其他浏览器的旧免登会话。</div>
+        <div class="text-[11px] text-slate-400">提示：SSH 若允许密码登录，也会使用新密码。电脑上的运维脚本请同步更新 <code class="text-slate-200">.env</code> 中的 <code class="text-slate-200">SSH_PASSWORD</code>。</div>
+      </div>
+      <div class="space-y-3">
+        <div>
+          <label for="pwd-old" class="text-slate-300 font-medium">当前密码</label>
+          <input type="password" id="pwd-old" autocomplete="current-password" placeholder="输入当前正在使用的密码" class="w-full mt-1 bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-white focus:outline-none focus:border-cyan-400 transition">
+        </div>
+        <div>
+          <label for="pwd-new" class="text-slate-300 font-medium">新密码 <span class="text-slate-500 font-normal">(至少 6 位)</span></label>
+          <input type="password" id="pwd-new" autocomplete="new-password" placeholder="输入新密码 (建议字母+数字组合)" class="w-full mt-1 bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-white focus:outline-none focus:border-cyan-400 transition">
+        </div>
+        <div>
+          <label for="pwd-confirm" class="text-slate-300 font-medium">确认新密码</label>
+          <input type="password" id="pwd-confirm" autocomplete="new-password" placeholder="再次输入新密码核对" data-enter-action="submitPasswordChange" class="w-full mt-1 bg-slate-900 border border-slate-800 rounded-xl px-3.5 py-2 text-white focus:outline-none focus:border-cyan-400 transition">
+        </div>
+        <label class="flex items-center gap-2 cursor-pointer text-slate-400 pt-0.5">
+          <input type="checkbox" id="pwd-show-plain" data-change="togglePwdModalVisibility" data-pass="checked" class="rounded border-slate-700 text-cyan-500 focus:ring-0">
+          <span>显示输入的密码明文（防止输错后无法登录）</span>
+        </label>
+        <div id="pwd-error-msg" class="text-rose-400 text-xs py-1 hidden"></div>
+      </div>
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+        <button type="button" data-action="closePasswordModal" class="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300">取消</button>
+        <button type="button" data-action="submitPasswordChange" id="btn-pwd-submit" class="px-5 py-1.5 rounded-xl bg-cyan-500 hover:bg-cyan-400 text-slate-950 font-bold">确认修改密码</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 保号周期提醒设置弹窗 -->
+  <div id="keepalive-modal" data-action="closeKeepaliveModal" data-self-only="1" class="fixed inset-0 z-50 hidden mobile-modal-scroll bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="glass-card rounded-2xl border border-emerald-500/35 w-full max-w-md p-4 sm:p-5 space-y-4 text-xs shadow-2xl">
+      <div class="flex items-center justify-between gap-2 pb-2.5 border-b border-slate-800">
+        <div class="min-w-0">
+          <h3 id="keepalive-modal-title" class="text-sm font-bold text-white flex items-center gap-1.5">📅 设置 eSIM 保号周期提醒</h3>
+          <div id="keepalive-modal-subtitle" class="text-[11px] text-slate-400 font-mono mt-0.5 truncate">--</div>
+        </div>
+        <button type="button" data-action="closeKeepaliveModal" aria-label="关闭弹窗" class="text-slate-400 hover:text-white text-base w-9 h-9 flex items-center justify-center rounded-lg hover:bg-slate-800/80 transition shrink-0">✕</button>
+      </div>
+
+      <div class="space-y-3">
+        <label class="flex items-center justify-between p-2.5 rounded-xl bg-slate-900/75 border border-slate-800 cursor-pointer">
+          <span class="text-slate-200 font-medium">启用保号到期倒计时与推送提醒 (15 / 7 / 3 天)</span>
+          <input type="checkbox" id="keepalive-modal-enabled" checked class="rounded border-slate-700 text-emerald-500">
+        </label>
+
+        <div>
+          <div class="flex flex-wrap items-center justify-between gap-1.5 mb-1">
+            <label class="text-slate-400">保号周期（天，7 ~ 730）</label>
+            <div class="flex flex-wrap items-center gap-1">
+              <button type="button" data-action="setKeepaliveQuickDays" data-args="[90]" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-[10px]">90天</button>
+              <button type="button" data-action="setKeepaliveQuickDays" data-args="[180]" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-[10px]">180天</button>
+              <button type="button" data-action="setKeepaliveQuickDays" data-args="[365]" class="px-2 py-0.5 rounded bg-slate-800 hover:bg-slate-700 text-cyan-300 border border-slate-700 text-[10px]">365天</button>
+            </div>
+          </div>
+          <input type="number" id="keepalive-modal-days" min="7" max="730" value="180" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-emerald-500">
+        </div>
+
+        <div>
+          <label class="text-slate-400 block mb-1">最近一次活跃 / 发短信日期</label>
+          <input type="date" id="keepalive-modal-last" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white font-mono focus:outline-none focus:border-emerald-500">
+        </div>
+
+        <div>
+          <label class="text-slate-400 block mb-1">保号方式备注 (可选)</label>
+          <input type="text" id="keepalive-modal-note" placeholder="如：每 180 天发条 VoWiFi 短信或拨号扣费" class="w-full bg-slate-900 border border-slate-800 rounded-xl px-3 py-2 text-white focus:outline-none focus:border-emerald-500">
+        </div>
+      </div>
+
+      <div class="flex justify-end gap-2 pt-2 border-t border-slate-800">
+        <button type="button" data-action="closeKeepaliveModal" class="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-300">取消</button>
+        <button type="button" data-action="saveKeepaliveModal" class="px-5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-black font-bold">保存提醒</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- eSIM 启用/停用实时进度日志弹窗 (可随时关闭，不中断后台执行) -->
+  <div id="esim-op-modal" data-action="closeEsimOpModal" data-self-only="1" class="fixed inset-0 z-50 hidden mobile-modal-scroll bg-black/75 backdrop-blur-sm flex items-center justify-center p-4">
+    <div class="max-w-lg w-full glass-card rounded-2xl border border-cyan-500/35 p-4 sm:p-5 space-y-3.5 text-xs shadow-2xl">
+      <div class="flex items-start justify-between gap-3 pb-2.5 border-b border-slate-800">
+        <div class="min-w-0 flex-1">
+          <div class="flex items-center gap-2">
+            <span id="esim-op-dot" class="w-2.5 h-2.5 rounded-full bg-cyan-400 animate-pulse shrink-0"></span>
+            <h3 id="esim-op-title" class="text-sm font-bold text-white truncate">正在处理 eSIM 号码...</h3>
+          </div>
+          <p id="esim-op-subtitle" class="text-[11px] text-slate-400 font-mono mt-1 truncate">SIM 2 · 准备建立芯片通道</p>
+        </div>
+        <button type="button" data-action="closeEsimOpModal" aria-label="关闭进度弹窗" class="text-slate-400 hover:text-white text-base w-9 h-9 flex items-center justify-center rounded-lg hover:bg-slate-800/80 transition shrink-0">✕</button>
+      </div>
+
+      <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] font-medium">
+        <div id="esim-op-step-chip" class="px-2.5 py-1.5 rounded-xl border border-cyan-500/40 bg-cyan-500/15 text-cyan-200 text-center truncate">1. 写入芯片</div>
+        <div id="esim-op-step-reset" class="px-2.5 py-1.5 rounded-xl border border-slate-800 bg-slate-900/70 text-slate-400 text-center truncate">2. 复位卡槽</div>
+        <div id="esim-op-step-cache" class="px-2.5 py-1.5 rounded-xl border border-slate-800 bg-slate-900/70 text-slate-400 text-center truncate">3. 刷新状态</div>
+        <div id="esim-op-step-wfc" class="px-2.5 py-1.5 rounded-xl border border-slate-800 bg-slate-900/70 text-slate-400 text-center truncate">4. Wi-Fi Calling</div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 px-3 py-1.5 rounded-xl bg-slate-900/70 border border-slate-800 text-[11px]">
+        <span id="esim-op-phase" class="text-cyan-300 font-medium truncate">正在向设备提交请求...</span>
+        <div class="flex items-center gap-2 shrink-0 font-mono text-slate-400">
+          <span id="esim-op-apdu" class="hidden px-1.5 py-0.5 rounded bg-cyan-500/15 text-cyan-300 border border-cyan-500/25 text-[10px]">APDU 0</span>
+          <span id="esim-op-elapsed">已用时 0s</span>
+        </div>
+      </div>
+
+      <div id="esim-op-logs" class="h-52 overflow-y-auto scrollbar-thin rounded-xl bg-slate-950/90 border border-slate-800 p-3 font-mono text-[11px] leading-relaxed text-slate-300 space-y-1"></div>
+
+      <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2 pt-2 border-t border-slate-800">
+        <span id="esim-op-hint" class="text-[11px] text-slate-400">关闭弹窗不会中断后台执行，完成后页面会自动刷新</span>
+        <button type="button" id="btn-esim-op-close" data-action="closeEsimOpModal" class="px-4 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-700 font-medium transition shrink-0 self-end sm:self-auto">后台继续并关闭</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- 底部固定浮动 Toast 消息通知 -->
+  <div id="toast" role="status" aria-live="polite" class="fixed bottom-5 right-5 z-50 bg-slate-900 border border-slate-700 text-white px-4 py-3 rounded-2xl shadow-2xl text-xs flex items-center gap-2 transform translate-y-24 opacity-0 transition-all duration-300 pointer-events-none">
+    <span id="toast-icon" class="shrink-0">✨</span>
+    <span id="toast-text" class="min-w-0 break-anywhere">操作已完成</span>
+  </div>
+
+  <!-- 核心逻辑脚本 (模块化外置强缓存) -->
+  <script src="./app.js" defer></script>
+</body>
+</html>

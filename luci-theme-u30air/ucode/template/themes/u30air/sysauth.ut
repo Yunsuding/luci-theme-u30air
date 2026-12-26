@@ -1,0 +1,50 @@
+{#
+ U30Air Theme Login Template for OpenWrt LuCI (23.05 / 24.10+ ucode)
+ Licensed to the public under the Apache License 2.0.
+-#}
+{%
+	const boardinfo = ubus.call('system', 'board') ?? {};
+	const hostname = striptags(boardinfo?.hostname ?? 'OpenWrt');
+	const distlabel = `${version?.distname ?? 'OpenWrt'} ${version?.distversion ?? ''}`.trim();
+-%}
+{% include('header', { blank_page: true }) %}
+
+<div class="u30-login-backdrop">
+	<div class="glass-card u30-login-card">
+		<div class="u30-login-head">
+			<div class="u30-login-logo">
+				<img src="{{ media }}/logo.svg" alt="U30Air">
+			</div>
+			<h2 class="u30-login-title">{{ hostname }}</h2>
+			<p class="u30-login-subtitle">{{ _('Authorization Required') }}</p>
+		</div>
+
+		<form method="post" action="{{ entityencode(http.getenv('REQUEST_URI') ?? dispatcher.build_url(), true) }}" class="u30-login-form">
+			<div class="u30-field">
+				<label for="luci_username">{{ _('Username') }}</label>
+				<input name="luci_username" id="luci_username" type="text" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" value="{{ entityencode(duser ?? 'root', true) }}">
+			</div>
+
+			<div class="u30-field">
+				<label for="luci_password">{{ _('Password') }}</label>
+				<input name="luci_password" id="luci_password" type="password" autocomplete="current-password" autofocus>
+			</div>
+
+			{% if (fuser): %}
+			<div class="alert-message error u30-login-error" role="alert">
+				{{ _('Invalid username and/or password! Please try again.') }}
+			</div>
+			{% endif %}
+
+			<button type="submit" class="u30-login-btn">{{ _('Log in') }}</button>
+		</form>
+
+		<div class="u30-login-foot">
+			<span>{{ entityencode(distlabel, true) }}</span>
+			<span>·</span>
+			<span>U30Air Theme</span>
+		</div>
+	</div>
+</div>
+
+{% include('footer', { blank_page: true }) %}

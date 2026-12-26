@@ -1,0 +1,105 @@
+{#
+ U30Air Theme for OpenWrt LuCI (23.05 / 24.10+ ucode)
+ Licensed to the public under the Apache License 2.0.
+-#}
+
+{%
+	import { getuid, getspnam } from 'luci.core';
+
+	const boardinfo = ubus.call('system', 'board') ?? {};
+	const hostname = striptags(boardinfo?.hostname ?? '?');
+	const model = striptags(boardinfo?.model ?? '');
+	const distver = (version?.distversion ?? version?.distname ?? 'OpenWrt');
+
+	http.prepare_content('text/html; charset=UTF-8');
+-%}
+
+<!DOCTYPE html>
+<html lang="{{ dispatcher.lang }}" data-darkmode="true">
+	<head>
+		<meta charset="utf-8">
+		<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+		<meta name="theme-color" content="#0e1424">
+		<title>{{ hostname }}{{ node?.title ? ` - ${striptags(node.title)}` : '' }} - LuCI</title>
+		<link rel="icon" type="image/svg+xml" href="{{ media }}/favicon.svg">
+		<link rel="stylesheet" href="{{ media }}/cascade.css">
+		{% if (node?.css): %}
+		<link rel="stylesheet" href="{{ resource }}/{{ node.css }}">
+		{% endif %}
+		{% if (css): %}
+		<style title="text/css">{{ css }}</style>
+		{% endif %}
+		<script src="{{ dispatcher.build_url('admin/translations', dispatcher.lang) }}"></script>
+		<script src="{{ resource }}/cbi.js"></script>
+	</head>
+
+	<body class="lang_{{ dispatcher.lang }} {{ ctx.authsession ? 'logged-in' : 'login-page' }} {{ entityencode(striptags(node?.title ?? ''), true) }}" data-page="{{ entityencode(join('-', ctx.request_path ?? []), true) }}">
+		{% if (!blank_page): %}
+		<header class="u30-header">
+			<div class="u30-topbar">
+				<a class="u30-brand" href="{{ ctx.authsession ? dispatcher.build_url('admin/status/overview') : '/' }}">
+					<span class="u30-logo"><img src="{{ media }}/logo.svg" alt="U30Air"></span>
+					<span class="u30-brand-text">
+						<span class="u30-brand-row">
+							<span class="u30-hostname">{{ hostname }}</span>
+							<span class="u30-ver-pill">{{ entityencode(distver, true) }}</span>
+							<span class="u30-pulse-dot" aria-hidden="true"></span>
+						</span>
+						{% if (model): %}
+						<span class="u30-model">{{ model }}</span>
+						{% endif %}
+					</span>
+				</a>
+
+				<div class="u30-top-actions">
+					<div id="indicators" class="u30-indicators"></div>
+					{% if (ctx.authsession && dispatcher.lookup("admin/logout")): %}
+					<a class="u30-action-btn u30-logout-btn" href="{{ dispatcher.build_url('admin/logout') }}" title="{{ _('Log out') }}" aria-label="{{ _('Log out') }}">
+						<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M17 16l4-4m0 0l-4-4m4 4H7m6 4v1a3 3 0 01-3 3H6a3 3 0 01-3-3V7a3 3 0 013-3h4a3 3 0 013 3v1"/></svg>
+						<span class="u30-btn-label">{{ _('Log out') }}</span>
+					</a>
+					{% endif %}
+					<button type="button" id="u30-menu-toggle" class="u30-action-btn u30-menu-toggle" aria-expanded="false" aria-controls="u30-nav-wrap" aria-label="Menu">
+						<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/></svg>
+					</button>
+				</div>
+			</div>
+
+			<div id="u30-nav-wrap" class="u30-nav-wrap">
+				<nav class="u30-nav-bar" aria-label="Main navigation">
+					<ul class="nav" id="topmenu" style="display:none"></ul>
+				</nav>
+			</div>
+		</header>
+		<div id="u30-nav-backdrop" class="u30-nav-backdrop" aria-hidden="true"></div>
+
+		<main id="maincontent" class="container u30-main">
+			{% if (getuid() == 0 && getspnam('root')?.pwdp === '' && ctx.authsession): %}
+				<div class="alert-message warning">
+					<h4>{{ _('No password set!') }}</h4>
+					<p>{{ _('There is no password set on this router. Please configure a root password to protect the web interface.') }}</p>
+					{% if (dispatcher.lookup("admin/system/admin")): %}
+					<div class="right"><a class="btn" href="{{ dispatcher.build_url("admin/system/admin") }}">{{ _('Go to password configuration...') }}</a></div>
+					{% endif %}
+				</div>
+			{% endif %}
+
+			{% if (boardinfo?.rootfs_type == "initramfs"): %}
+				<div class="alert-message warning">
+					<h4>{{ _('System running in recovery (initramfs) mode.') }}</h4>
+					<p>{{ _('No changes to settings will be stored and are lost after rebooting. This mode should only be used to install a firmware upgrade') }}</p>
+					{% if (dispatcher.lookup("admin/system/flash")): %}
+					<div class="right"><a class="btn" href="{{ dispatcher.build_url("admin/system/flash") }}">{{ _('Go to firmware upgrade...') }}</a></div>
+					{% endif %}
+				</div>
+			{% endif %}
+
+			<noscript>
+				<div class="alert-message warning">
+					<h4>{{ _('JavaScript required!') }}</h4>
+					<p>{{ _('You must enable JavaScript in your browser or LuCI will not work properly.') }}</p>
+				</div>
+			</noscript>
+
+			<div id="tabmenu" style="display:none"></div>
+		{% endif %}
